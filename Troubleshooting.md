@@ -32,6 +32,10 @@ Device Hub's accessibility interface sometimes stops answering, even while the a
 - Elements of a lazy list that are off screen are not in the tree until they scroll into view. `ax` cannot scroll.
 - The screen may still be loading. Raise `--timeout`, or `ax wait` for something on it first.
 
+## Elements missing right after a fold or unfold
+
+Device Hub sometimes leaves part of the app out of its accessibility tree after the pose changes. In testing, the app's tab bar was missing after an unfold even though it was on screen. `ax tap` then reports `not_found`. Fold and unfold again (`ax pose closed && ax pose open`), and check with `ax screen` that the element is back.
+
 ## "N different elements match …" (exit 2)
 
 Use the exact label, or add `--role`: `--role AXRadio` for a tab bar item, `--role AXButton` for a button.
