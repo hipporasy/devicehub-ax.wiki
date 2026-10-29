@@ -1,0 +1,69 @@
+# Commands
+
+```
+ax <command> [options]
+```
+
+## Device
+
+| Command | What it does |
+|---|---|
+| `ax doctor` | Checks Xcode, Accessibility access, Device Hub, its device windows and the booted simulators. Prints a fix for each failure. |
+| `ax state` | Shows the device, its pose (`closed`, `unfolded` or `n/a`), its orientation, and each display with its size and whether it is on. |
+| `ax pose closed\|partial\|open` | Presses Device Hub's pose button, then waits until the matching display is on: the outer display for `closed`, the inner one otherwise. |
+| `ax rotate [N]` | Presses Rotate Right N times (default 1). It confirms each quarter turn before the next press, and presses once more if Device Hub ignores a press. |
+| `ax screenshot PATH` | Captures the active display. A `.jpg` or `.jpeg` path writes JPEG at quality 0.95, and any other path writes PNG. Neither has an alpha channel. |
+| `ax controls` | Lists Device Hub's buttons under the device. |
+| `ax control LABEL` | Presses one of them, e.g. `Home`, `Screenshot` or `Record`. |
+
+## App on the simulator
+
+| Command | What it does |
+|---|---|
+| `ax screen` | Lists the elements on the device's screen, one per line: `role \| label \| identifier \| value \| flags`. Duplicates and unnamed containers are left out. |
+| `ax tap LABEL` | Presses an element on the screen (see Matching below). |
+| `ax wait LABEL` | Waits until an element is on the screen (default 10 s). With `--gone`, it waits until the element is no longer there. |
+
+## Any app
+
+| Command | What it does |
+|---|---|
+| `ax list` | Prints the whole accessibility tree: `role \| title \| description \| identifier \| help \| value selected enabled`. |
+| `ax press LABEL` | Presses the first button or radio button with this label anywhere in the app. Use `--app` or `--pid` for apps other than Device Hub. |
+
+## Options
+
+| Option | Meaning |
+|---|---|
+| `--json` | Print one JSON object. See [[JSON Output and Exit Codes]]. |
+| `--device UDID\|name` | The simulator to use. Default: `$AX_DEVICE`, then the only booted simulator, then the simulator in Device Hub's only device window. |
+| `--timeout SECS` | How long to wait for an element or a state. Defaults: 2 s for `tap`, `control` and `press`; 10 s otherwise. |
+| `--contains` | Match labels by case-insensitive substring instead of exactly. |
+| `--role ROLES` | Only match these roles, separated by `\|`, e.g. `AXRadio` or `Button\|Radio`. |
+| `--display WHICH` | `screenshot`: `active` (default), `inner`, `outer`, or a display id. |
+| `--gone` | `wait`: wait until the element is not on the screen. |
+| `--no-verify` | `pose` and `rotate`: return right after pressing, without waiting for the device. |
+| `--app NAME`, `--pid PID` | `list` and `press`: the app to read, by name, bundle identifier or process id. |
+
+## Matching
+
+`tap`, `wait`, `press` and `control` compare LABEL with each element's title, description, identifier and help text. The comparison is exact unless you pass `--contains`.
+
+`tap` is stricter than `press`:
+
+- It only looks at the device's screen, so an app's **Home** tab never clashes with Device Hub's **Home** button.
+- Buttons, tabs, checkboxes and links win over static text with the same label.
+- If two *different* elements still match, it fails with `ambiguous` and lists both, instead of pressing the first.
+- It skips disabled elements, and fails with `disabled` if the only match is disabled.
+
+## Examples
+
+```bash
+ax tap "Sign In"
+ax tap Home --role AXRadio           # pick the tab when a button is also called Home
+ax tap continue --contains           # "Continue", "Continue with Apple", ... must be unique
+ax wait "Loading" --gone --timeout 30
+ax screenshot shots/inner.png --display inner
+ax --device "iPhone Duo" state
+AX_DEVICE=1657320D-E2D8-437C-BD9F-661AF3FF8302 ax pose open
+```
