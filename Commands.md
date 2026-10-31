@@ -23,6 +23,8 @@ ax <command> [options]
 | `ax screen` | Lists the elements on the device's screen, one per line: `role \| label \| identifier \| value \| flags`. Duplicates and unnamed containers are left out. |
 | `ax tap LABEL` | Presses an element on the screen (see Matching below). |
 | `ax wait LABEL` | Waits until an element is on the screen (default 10 s). With `--gone`, it waits until the element is no longer there. |
+| `ax scroll [down\|up\|left\|right]` | Scrolls a list on the screen by a page, confirmed by the screen changing. `--pages N` scrolls N pages. `--to LABEL` keeps scrolling until LABEL is on the screen (at most 10 pages unless `--pages` says otherwise). It stops at the end of the list. On a screen with several lists it scrolls the first one that moves; `--in LABEL` picks the list. |
+| `ax type TEXT` | Sets the text of a text field on the screen, then reads it back to confirm. `--into LABEL` picks the field by label, identifier or placeholder; without it, the field must be the only one on the screen or the focused one. `--append` adds to the text. It sets the value rather than pressing keys, so it cannot press Return; some fields, such as Safari's address bar, need an `ax tap` first to enter edit mode. |
 
 ## Any app
 
@@ -43,6 +45,11 @@ ax <command> [options]
 | `--display WHICH` | `screenshot`: `active` (default), `inner`, `outer`, or a display id. |
 | `--gone` | `wait`: wait until the element is not on the screen. |
 | `--no-verify` | `pose` and `rotate`: return right after pressing, without waiting for the device. |
+| `--to LABEL` | `scroll`: keep scrolling until this element is on the screen. |
+| `--in LABEL` | `scroll`: the list to scroll, by its label or the label of something in it. |
+| `--pages N` | `scroll`: pages to scroll (default 1; with `--to`, the most to try, default 10). |
+| `--into LABEL` | `type`: the text field, by label, identifier or placeholder. |
+| `--append` | `type`: add to the field's text instead of replacing it. |
 | `--app NAME`, `--pid PID` | `list` and `press`: the app to read, by name, bundle identifier or process id. |
 
 ## Matching
@@ -63,6 +70,8 @@ ax tap "Sign In"
 ax tap Home --role AXRadio           # pick the tab when a button is also called Home
 ax tap continue --contains           # "Continue", "Continue with Apple", ... must be unique
 ax wait "Loading" --gone --timeout 30
+ax scroll --to "Privacy & Security"   # bring an off-screen row into the tree
+ax tap Search && ax type "wifi"       # fill a text field
 ax screenshot shots/inner.png --display inner
 ax --device "iPhone Duo" state
 AX_DEVICE=1657320D-E2D8-437C-BD9F-661AF3FF8302 ax pose open
