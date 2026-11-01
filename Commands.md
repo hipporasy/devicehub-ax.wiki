@@ -25,6 +25,7 @@ ax <command> [options]
 | `ax wait LABEL` | Waits until an element is on the screen (default 10 s). With `--gone`, it waits until the element is no longer there. |
 | `ax scroll [down\|up\|left\|right]` | Scrolls a list on the screen by a page, confirmed by the screen changing. `--pages N` scrolls N pages. `--to LABEL` keeps scrolling until LABEL is on the screen (at most 10 pages unless `--pages` says otherwise). It stops at the end of the list. On a screen with several lists it scrolls the first one that moves; `--in LABEL` picks the list. |
 | `ax type TEXT` | Sets the text of a text field on the screen, then reads it back to confirm. `--into LABEL` picks the field by label, identifier or placeholder; without it, the field must be the only one on the screen or the focused one. `--append` adds to the text. It sets the value rather than pressing keys, so it cannot press Return; some fields, such as Safari's address bar, need an `ax tap` first to enter edit mode. |
+| `ax action LABEL NAME` | Runs one of the element's custom actions, such as a row's swipe action (Delete, Pin) or an app icon's Edit mode. `ax screen` lists each element's actions. There is no long press: `AXShowMenu` does nothing on iOS elements. |
 
 ## Any app
 
@@ -72,6 +73,7 @@ ax tap continue --contains           # "Continue", "Continue with Apple", ... mu
 ax wait "Loading" --gone --timeout 30
 ax scroll --to "Privacy & Security"   # bring an off-screen row into the tree
 ax tap Search && ax type "wifi"       # fill a text field
+ax action "Groceries" Delete          # a swipe action, without swiping
 ax screenshot shots/inner.png --display inner
 ax --device "iPhone Duo" state
 AX_DEVICE=1657320D-E2D8-437C-BD9F-661AF3FF8302 ax pose open
